@@ -2,7 +2,9 @@ package util
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io"
 	"net/http"
 )
 
@@ -21,5 +23,10 @@ func ParseJSON(r *http.Request, v any) error {
 		return fmt.Errorf("missing request body")
 	}
 
-	return json.NewDecoder(r.Body).Decode(v)
+	err := json.NewDecoder(r.Body).Decode(v)
+	if errors.Is(err, io.EOF) {
+		return fmt.Errorf("missing request body")
+	}
+
+	return err
 }
